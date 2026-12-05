@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-j+54+Kpi2Pz3NZzwFzR9sQiG+KjXYfvR4tMajFF+s+4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.github.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>블로그 글 고치기</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/theme.css?v=68">
+  <link rel="stylesheet" href="/static/write.css?v=68">
+</head>
+<body class="w-remote">
+  <header class="ui-topbar">
+    <span class="ui-brand">블로그 글 고치기 <small>저장하면 1~2분 뒤 사이트에 반영돼요</small></span>
+    <span class="ui-spacer"></span>
+    <span id="deploy"></span>
+    <span id="status"></span>
+    <button type="button" class="ui-btn" id="logoutBtn" hidden>토큰 지우기</button>
+    <a class="ui-btn" id="openBtn" href="/blog/" target="_blank" rel="noopener">사이트에서 보기 ↗</a>
+    <button type="button" class="ui-btn primary" id="saveBtn">저장</button>
+  </header>
+  <div class="w-wrap">
+    <aside class="w-list">
+      <div class="ui-toggle" id="kindTabs">
+        <button type="button" data-kind="projects">프로젝트 <span class="n" id="nProjects"></span></button>
+        <button type="button" data-kind="posts">글 <span class="n" id="nPosts"></span></button>
+      </div>
+      <div class="w-new" id="newBtns"></div>
+      <div class="w-items" id="items"></div>
+    </aside>
+    <section class="w-edit" id="edit">
+      <div class="w-empty" id="emptyNote">왼쪽에서 고칠 글을 누르거나 새로 만드세요.</div>
+      <form id="form" hidden autocomplete="off">
+        <input class="w-title" name="title" placeholder="제목">
+        <div class="ui-group" id="metaGroup">
+          <div class="ui-group-head"><h3 class="ui-group-title" id="metaTitle">글 정보</h3><span class="ui-group-note" id="metaNote"></span></div>
+          <div class="w-fields" id="fields"></div>
+        </div>
+        <div class="ui-group" id="frameGroup" hidden>
+          <textarea name="background" hidden></textarea><textarea name="problem" hidden></textarea><textarea name="action" hidden></textarea>
+          <textarea name="result" hidden></textarea><textarea name="retro" hidden></textarea><textarea name="links" hidden></textarea>
+        </div>
+        <div class="ui-group" id="bodyGroup">
+          <div class="ui-group-head">
+            <h3 class="ui-group-title">본문</h3>
+            <span class="ui-group-note">마크다운 · 사진은 끌어다 놓기·붙여넣기</span>
+            <span class="ui-spacer"></span>
+            <label class="ui-btn sm"><input type="file" accept="image/*" id="imgInput" hidden>사진 넣기</label>
+          </div>
+          <details class="w-help">
+            <summary>마크다운 쓰는 법</summary>
+            <dl>
+              <dt><code>## 제목</code> · <code>### 작은 제목</code></dt><dd>목차에 들어간다</dd>
+              <dt><code>**굵게**</code> · <code>`코드`</code> · <code>[글](주소)</code></dt><dd>글 안 꾸미기</dd>
+              <dt><code>```python</code> … <code>```</code></dt><dd>코드 블록 — 언어 이름을 쓰면 색이 들어가고 복사 버튼이 붙는다</dd>
+              <dt><code>![설명](media/a.png)</code></dt><dd>사진 — [ ] 안 글이 사진 아래 설명이 된다(비우면 설명 없음)</dd>
+              <dt><code>&gt; [!TIP]</code> 다음 줄에 <code>&gt; 내용</code></dt><dd>강조 상자 — NOTE 참고 · TIP 팁 · IMPORTANT 중요 · WARNING 주의 · CAUTION 경고</dd>
+              <dt><code>본문[^1]</code> · <code>[^1]: 내용</code></dt><dd>각주 — 글 맨 아래에 모인다</dd>
+              <dt><code>| 칸 | 칸 |</code> 다음 줄 <code>|---|---|</code></dt><dd>표</dd>
+              <dt><code>---</code></dt><dd>구분선</dd>
+            </dl>
+          </details>
+          <textarea class="ui-input w-body" name="body" id="body" spellcheck="false"></textarea>
+        </div>
+        <div class="w-foot"><button type="button" class="w-del" id="delBtn">이 글 지우기</button></div>
+      </form>
+    </section>
+    <section class="w-preview">
+      <div class="w-preview-head"><span>미리보기</span><span class="ui-meta">대략 — 코드 색·강조 상자는 사이트에서 조금 달라요</span></div>
+      <iframe id="preview" title="미리보기" sandbox="allow-same-origin allow-popups"></iframe>
+    </section>
+  </div>
+  <div class="w-gate" id="gate" hidden>
+    <div class="ui-group w-gate-card">
+      <h2>블로그 글 고치기</h2>
+      <p>GitHub 토큰을 넣으면 글을 고칠 수 있어요. 토큰은 이 브라우저에만 두고 GitHub 에만 보내요.</p>
+      <label class="ui-field"><span class="ui-label">GitHub 토큰</span><input class="ui-input" type="password" id="gateToken" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <label class="w-check"><input type="checkbox" id="gateKeep"> 이 기기에 기억하기 — 내 기기에서만 켜세요</label>
+      <button type="button" class="ui-btn primary" id="gateBtn">들어가기</button>
+      <p class="w-gate-msg" id="gateMsg" role="status"></p>
+      <details class="w-help">
+        <summary>토큰 만드는 법</summary>
+        <ol>
+          <li>GitHub 개인 계정으로 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">새 fine-grained 토큰</a> 화면을 연다</li>
+          <li>Expiration: 90일 정도 · Repository access: <b>Only select repositories → studio_box</b></li>
+          <li>Permissions → Repository: <b>Contents — Read and write</b> (반영 상태까지 보려면 Actions — Read-only 도)</li>
+          <li>만든 토큰(github_pat_…)을 위 칸에 붙여 넣는다. 잃어버리면 지우고 새로 만들면 된다</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+  <div class="ui-snackbar" id="snack" hidden></div>
+  <script src="/static/edit-gh.js?v=68"></script>
+  <script src="/static/write.js?v=68"></script>
+</body>
+</html>
