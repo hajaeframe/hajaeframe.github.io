@@ -17,46 +17,15 @@ function renderHero(){const p=P.profile;$('hero').innerHTML=`
       <div class="profile-who"><b>${esc(p.name)}</b><small>${esc(p.role)}</small></div>
       <div class="icon-links">${contactIcons(p.links)}</div>
     </aside>`;}
-const CAR=`<svg class="car" viewBox="0 0 44 22" aria-hidden="true">
-  <path class="car-body" d="M3 16.4V12c0-1.2.7-2.2 1.8-2.6L8 8.2l2.6-3.4c.7-.9 1.8-1.4 2.9-1.4h10.7c1.2 0 2.3.5 3 1.4l4.4 5.2 6.1 1.1c1.8.3 3.2 1.9 3.2 3.8v1.5c0 .8-.6 1.4-1.4 1.4H4.4c-.8 0-1.4-.6-1.4-1.4z"/>
-  <path class="car-win" d="M11.9 6.2c.3-.4.8-.6 1.3-.6h4.6v4.4H9.7zM19.6 5.6h4.6c.6 0 1.1.3 1.5.7l3.3 3.7h-9.4z"/>
-  <path class="car-light" d="M39.6 13.2h1.6"/>
-  <path class="car-tail" d="M3.4 12.6v1.6"/>
-  <g class="wheel"><circle cx="11" cy="17.5" r="3.6"/><path d="M11 15v5M8.5 17.5h5"/></g>
-  <g class="wheel"><circle cx="33" cy="17.5" r="3.6"/><path d="M33 15v5M30.5 17.5h5"/></g>
-</svg>`;const ym=(s)=>{const[y,m]=s.split('-').map(Number);return y*12+(m-1);};const fmtYM=(s)=>s.replace('-','.');function panel(c){const projs=(c.groups||[]).filter((g)=>g.project);return`<div class="visual-frame stats c-${esc(c.color || 'blue')}">
-    <div class="stats-head">
-      <span class="stats-co">${esc(c.company)}</span>
-      <span class="stats-period">${esc(c.period)}</span>
-    </div>
-    <div class="stats-team">${esc(c.team)}</div>
-    <div class="stats-grid" style="--n: ${c.stats.length}">${c.stats.map((s) => `<div><div class="sv">${esc(s.value)}${s.unit?`<small>${esc(s.unit)}</small>`:''}</div><div class="sl">${esc(s.label)}</div></div>`).join('')}
-    </div>
-    ${c.footnote ? `<div class="footnote">*${esc(c.footnote)}</div>` : ''}
-    ${projs.length ? `<div class="pn-block"><h5>${esc(U.careerProjects)}</h5><div class="pn-links">${projs.map((g)=>`<a href="projects/${esc(g.project)}/">${esc(g.label || g.title)}${ICON.arrow}</a>`).join('')}</div></div>` : ''}
+function timeline(list){return`<div class="ctl">
+    ${sechead('01', 'career')}
+    <ol class="ctl-list">${list.map((c) => {
+      const projs = (c.groups || []).filter((g) => g.project);
+      return `<li class="ctl-item c-${esc(c.color || 'blue')}"><div class="ctl-side"><div class="ctl-head"><span class="beat-logo"><img src="${esc(c.logo)}"alt="${esc(c.company)}"></span><span class="ctl-period">${esc(c.period)}</span></div><div class="ctl-team">${esc(c.team)}</div></div><div class="ctl-main"><p class="ctl-line">${esc(c.line||plain(c.story))}</p><ul class="ctl-stats">${c.stats.slice(0,2).map((st)=>`<li><b>${esc(st.value)}${st.unit ? `<small>${esc(st.unit)}</small>` : ''}</b><span>${esc(st.label)}</span></li>`).join('')}</ul><details class="ctl-more"><summary>${esc(U.careerMore)}</summary><p class="ctl-story">${emph(c.story)}</p>${projs.length?`<div class="ctl-projs">${projs.map((g) => `<a href="projects/${esc(g.project)}/">${esc(g.label||g.title)}${ICON.arrow}</a>`).join('')}</div>`:''}
+${c.footnote?`<div class="footnote">* ${esc(c.footnote)}</div>`:''}</details></div></li>`;
+    }).join('')}</ol>
   </div>`;}
-let DRIVE=null;function renderCareer(){const r=P.road;const list=P.careers;const d=new Date();const nowM=d.getFullYear()*12+d.getMonth();const start=ym(r.items[0].start);const total=nowM+3-start;const pct=(m)=>100-((m-start)/total)*100;const items=r.items.map((it,i)=>{const s0=ym(it.start);const e0=it.end?ym(it.end)+1:nowM+1;return{...it,i,right:pct(s0),left:pct(e0),width:pct(s0)-pct(e0),period:`${fmtYM(it.start)} – ${it.end ? fmtYM(it.end) : r.now}`,last:i===r.items.length-1};});const nowPct=pct(nowM+1);const years=[];for(let y=Math.floor(start/12)+1;y*12<=nowM;y+=1)years.push({y,left:pct(y*12)});const n=list.length;$('career').innerHTML=`
-    <div class="drive" id="drive">
-      <div class="drive-snaps" aria-hidden="true">${list.map(() => '<i class="drive-snap"></i>').join('')}</div>
-      <div class="drive-pin">
-        ${sechead('01', 'career')}
-        <div class="drive-road">
-          <div class="road-track">
-            ${items.map((it) => `<button type="button"class="road-label ${it.i % 2 ? 'row-b' : 'row-a'} ${it.last ? '' : 'end'} c-${it.color}"data-i="${it.i}"style="${it.last ? 'left:0' : `right:${(100 - it.right).toFixed(2)}%`}"><b>${esc(it.name)}</b><small>${esc(it.period)}</small></button>`).join('')}
-            <div class="road-line">
-              ${items.map((it) => `<i class="seg c-${it.color} ${it.end ? '' : 'open'}"data-i="${it.i}"style="left:${it.left.toFixed(2)}%;width:${it.width.toFixed(2)}%"></i>`).join('')}
-              <i class="lane"></i>
-              <span class="road-now" style="left:${nowPct.toFixed(2)}%"></span>
-              <span class="car-wrap" style="left:${nowPct.toFixed(2)}%">${CAR}</span>
-            </div>
-            <div class="road-years">${years.map((y) => `<span style="left:${y.left.toFixed(2)}%">${y.y}</span>`).join('')}</div>
-          </div>
-        </div>
-        <div class="drive-body">
-          ${list.map((c, step) => `<article class="drive-item c-${esc(c.color)}${step === 0 ? ' on' : ''}"data-i="${n - 1 - step}"><div class="drive-text"><div class="beat-kicker has-logo"><span class="beat-logo"><img src="${esc(c.logo)}"alt="${esc(c.company)}"></span><span>${esc(c.kicker.split(' · ').slice(1).join(' · '))}</span></div><p class="drive-story">${emph(c.story)}</p><div class="drive-count"><b>${String(step+1).padStart(2,'0')}</b>/${String(n).padStart(2,'0')}</div></div><figure class="drive-panel">${panel(c)}</figure></article>`).join('')}
-        </div>
-      </div>
-    </div>`;const stops=items.map((it,i)=>(i===0?it.right-6:it.last?nowPct:it.left+it.width/2)).reverse();DRIVE={el:$('drive'),stops,nowPct,cur:-1};DRIVE.el.querySelectorAll('.road-label').forEach((b)=>b.addEventListener('click',()=>{const i=Number(b.dataset.i);const el=DRIVE.el;if(el.classList.contains('pinned')){goStop(i);}else{el.querySelector(`.drive-item[data-i="${i}"]`)?.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});}}));}
+function renderCareer(){$('career').innerHTML=timeline(P.careers);}
 const plain=(t)=>String(t??'').replace(/\[\[|\]\]/g,'');function renderStrengths(){$('strengths').innerHTML=sechead('02','strengths')+`
     <div class="str-cols">
       ${P.strengths.map((st, i) => `<article class="ui-card str-col"><h3>${esc(st.title)}</h3><p>${esc(st.desc)}</p><div class="str-links">${st.projects.map((pr)=>`
@@ -103,19 +72,10 @@ function renderClosing(){const p=P.profile;$('closing').innerHTML=`
     </div>
     <div class="wordmark" aria-hidden="true">${esc(P.wordmark)}</div>
     <div class="closing-foot"><span>© 2026 ${esc(p.name)}</span><a href="#">Top ↑</a></div>`;}
-const wide=()=>window.matchMedia('(min-width: 901px)').matches;function layoutDrive(){if(!DRIVE)return;const el=DRIVE.el;const body=el.querySelector('.drive-body');body.style.zoom='';el.style.height='';el.querySelector('.drive-pin').style.height='';el.style.removeProperty('--panel-h');const pin=wide();el.classList.add('no-anim');el.classList.toggle('pinned',pin);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('no-anim')));if(!pin){setCar(DRIVE.nowPct);setActive(-1);return;}
-const panels=[...el.querySelectorAll('.drive-panel .visual-frame')];const ph=Math.max(...panels.map((p)=>p.scrollHeight));el.style.setProperty('--panel-h',`${Math.ceil(ph)}px`);const pinH=window.innerHeight-60;const pinEl=el.querySelector('.drive-pin');const avail=pinH-(body.getBoundingClientRect().top-pinEl.getBoundingClientRect().top)-28;const need=body.scrollHeight;if(need>avail)body.style.zoom=String(Math.max(0.72,avail/need));const n=el.querySelectorAll('.drive-item').length;const range=Math.round((n-1)*window.innerHeight*0.55);pinEl.style.height='';const top=pinEl.getBoundingClientRect().top;const bottoms=[...el.querySelectorAll('.drive-item')].map((it)=>Math.ceil(Math.max(...[...it.querySelectorAll('*')].map((k)=>k.getBoundingClientRect().bottom))-top)+40);let contentH=bottoms[n-1]||0;bottoms.forEach((b,i)=>{const at=i===n-1?i:i+0.5;contentH=Math.max(contentH,b-Math.round(range*(1-at/Math.max(1,n-1))));});contentH=Math.min(pinH,contentH);pinEl.style.height=`${contentH}px`;el.style.height=`${contentH + range}px`;el.querySelectorAll('.drive-snap').forEach((s,i)=>{s.style.top=`${Math.round((range * i) / (n - 1))}px`;});updateDrive();}
-function setCar(x){const car=DRIVE.el.querySelector('.car-wrap');if(car)car.style.left=`${x.toFixed(2)}%`;}
-function setActive(i){const el=DRIVE.el;el.querySelectorAll('.drive-item').forEach((it)=>it.classList.toggle('on',i<0||Number(it.dataset.i)===i));el.querySelectorAll('.road-label, .seg').forEach((s)=>{s.classList.toggle('on',Number(s.dataset.i)===i);s.classList.toggle('past',i>=0&&Number(s.dataset.i)>i);});}
-let moveTimer;function driveRange(){const el=DRIVE.el;return{el,range:el.offsetHeight-(window.innerHeight-60),y:60-el.getBoundingClientRect().top};}
-function updateDrive(){if(!DRIVE||!DRIVE.el.classList.contains('pinned')){document.documentElement.classList.remove('snap-drive');return;}
-const{el,range,y}=driveRange();document.documentElement.classList.toggle('snap-drive',y>-2&&y<range+2);const n=DRIVE.stops.length;const f=Math.min(1,Math.max(0,y/range))*(n-1);const k=Math.min(n-2,Math.floor(f));const a=DRIVE.stops[k];const b=DRIVE.stops[k+1];setCar(a+(b-a)*(f-k));const i=n-1-Math.round(f);if(i!==DRIVE.cur){DRIVE.cur=i;setActive(i);}
-el.classList.add('moving');clearTimeout(moveTimer);moveTimer=setTimeout(()=>el.classList.remove('moving'),180);}
-function goStop(i){const{el,range}=driveRange();const n=DRIVE.stops.length;const top=el.getBoundingClientRect().top+window.scrollY-60;const step=n-1-Math.max(0,Math.min(n-1,i));window.scrollTo({top:Math.round(top+range*(step/(n-1))),behavior:reduceMotion?'auto':'smooth'});}
 function layoutCurtain(){const hero=$('hero');if(!hero)return;$('heroSpace').style.height=`${Math.ceil(hero.getBoundingClientRect().bottom + 42)}px`;const line=document.querySelector('#closing .closing-line');if(line){const fromBottom=window.innerHeight-line.getBoundingClientRect().top;document.querySelector('.outro-space').style.height=`${Math.ceil(fromBottom + 48)}px`;}
 updateCurtain();}
 function updateCurtain(){const sheet=$('sheet');if(!sheet)return;const r=sheet.getBoundingClientRect();$('backdrop').classList.toggle('show-outro',r.bottom<window.innerHeight-1);$('gnb').classList.toggle('solid',r.top<60&&r.bottom>60);}
-let ticking=false;window.addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{updateDrive();updateCurtain();ticking=false;});},{passive:true});window.addEventListener('resize',()=>{layoutDrive();layoutCurtain();});document.fonts?.ready.then(layoutDrive);document.fonts?.ready.then(layoutCurtain);let observers=[];function watch(){observers.forEach((o)=>o.disconnect());observers=[];if(DRIVE)DRIVE.cur=-1;layoutDrive();const links=[...document.querySelectorAll('#nav a[data-sec]')];const navIO=new IntersectionObserver((entries)=>{entries.forEach((e)=>{if(e.isIntersecting)links.forEach((a)=>a.classList.toggle('on',a.dataset.sec===e.target.id));});},{rootMargin:'-40% 0px -55% 0px'});links.forEach((a)=>navIO.observe($(a.dataset.sec)));observers.push(navIO);}
+let ticking=false;window.addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{updateCurtain();ticking=false;});},{passive:true});window.addEventListener('resize',layoutCurtain);document.fonts?.ready.then(layoutCurtain);let observers=[];function watch(){observers.forEach((o)=>o.disconnect());observers=[];const links=[...document.querySelectorAll('#nav a[data-sec]')];const navIO=new IntersectionObserver((entries)=>{entries.forEach((e)=>{if(e.isIntersecting)links.forEach((a)=>a.classList.toggle('on',a.dataset.sec===e.target.id));});},{rootMargin:'-40% 0px -55% 0px'});links.forEach((a)=>navIO.observe($(a.dataset.sec)));observers.push(navIO);}
 function applyTheme(t){document.documentElement.dataset.theme=t;if(U)renderThemeBtn();}
 function renderThemeBtn(){const dark=document.documentElement.dataset.theme==='dark';const btn=$('themeBtn');btn.innerHTML=dark?ICON.sun:ICON.moon;btn.title=dark?U.themeLight:U.themeDark;btn.setAttribute('aria-label',btn.title);}
 $('themeBtn').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';store.set('theme',t);applyTheme(t);});$('langSeg').addEventListener('click',()=>{lang=lang==='ko'?'en':'ko';store.set('lang',lang);render();loadIndex.then(()=>{renderProjects();});});function render(){P=lang==='en'?merge(window.PORTFOLIO.ko,window.PORTFOLIO.en):window.PORTFOLIO.ko;U=P.ui;renderTop();renderHero();renderCareer();renderStrengths();renderProjects();renderMore();renderClosing();layoutCurtain();watch();}
