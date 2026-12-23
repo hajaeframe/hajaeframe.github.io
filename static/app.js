@@ -28,12 +28,12 @@ ${c.footnote?`<div class="footnote">* ${esc(c.footnote)}</div>`:''}</details></d
 function renderCareer(){$('career').innerHTML=timeline(P.careers);}
 const plain=(t)=>String(t??'').replace(/\[\[|\]\]/g,'');function renderStrengths(){$('strengths').innerHTML=sechead('02','strengths')+`
     <div class="str-cols">
-      ${P.strengths.map((st, i) => `<article class="ui-card str-col"><h3>${esc(st.title)}</h3><p>${esc(st.desc)}</p><div class="str-links">${st.projects.map((pr)=>`
+      ${P.strengths.map((st, i) => `<article class="ui-card str-col"><div class="str-num"><b>${String(i+1).padStart(2,'0')}</b>${st.tag?`<span>${esc(st.tag)}</span>`:''}</div><div class="str-body"><h3>${esc(st.title)}</h3><p>${esc(st.short||st.desc)}</p><div class="str-links">${st.projects.map((pr)=>`
               <a class="str-link${pr.wide ? ' wide' : ''}" href="projects/${esc(pr.project)}/">
                 <span class="str-thumb"><img src="${esc(pr.img)}" alt="" loading="lazy"></span>
                 <span class="str-link-text"><b>${esc(pr.title)}</b><small>${esc(pr.company)} · ${esc(pr.period)}</small></span>
                 ${ICON.arrow}
-              </a>`).join('')}</div></article>`).join('')}
+              </a>`).join('')}</div></div></article>`).join('')}
     </div>`;}
 let INDEX={projects:[],posts:[]};const loadIndex=fetch('data/index.json').then((r)=>r.json()).then((j)=>{INDEX=j;}).catch(()=>{});const fmtDate=(d)=>(d||'').replace(/^(\d{4})-(\d{2})-(\d{2}).*/,'$1.$2.$3');const draftTag=(m)=>(m.draft?'<span class="ui-tag amber">초안</span>':'');const ICON_PREV='<svg class="i-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>';const ICON_NEXT='<svg class="i-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>';const RAIL_MAX=10;function renderProjects(){const all=INDEX.projects;const picked=all.filter((m)=>m.featured);const list=picked.length?picked:all.slice(0,RAIL_MAX);$('projects').innerHTML=`
     <div class="rail-head">
